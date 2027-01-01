@@ -1,5 +1,5 @@
 # Builde stage
-FROM rust:1.78.0 AS builder
+FROM rust:1.101.0 AS builder
 
 WORKDIR /app
 
@@ -8,7 +8,7 @@ RUN apt update && apt install lld clang -y
 
 COPY . .
 
-ENV SQLX_OFFLINE true
+ENV SQLX_OFFLINE=true
 RUN cargo build --release
 
 # Runtime stage
@@ -28,5 +28,5 @@ COPY --from=builder /app/target/release/zero2prod-rust zero2prod-rust
 
 # Copy configuration
 COPY configuration configuration
-ENV APP_ENV production
+ENV APP_ENV=production
 ENTRYPOINT ["./zero2prod-rust"]

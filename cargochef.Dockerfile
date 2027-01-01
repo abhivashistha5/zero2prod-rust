@@ -1,8 +1,9 @@
-FROM lukemathwalker/cargo-chef:latest-rust-slim-bullseye as chef
+FROM rust:1.101.0 AS chef
 WORKDIR /app
 RUN apt-get update && apt-get install lld clang pkg-config openssl ca-certificates -y
+RUN cargo install cargo-chef
 
-FROM chef as planner
+FROM chef AS planner
 COPY . .
 
 # Compute a lock file for our project
@@ -17,7 +18,7 @@ RUN cargo chef cook --release --recipe-path recipe.json
 # UPTO this point if Dependencies are not changed then everything is cahced
 
 COPY . .
-ENV SQLX_OFFLINE true
+ENV SQLX_OFFLINE=true
 RUN cargo build --release
 
 # Runtime stage
@@ -37,5 +38,5 @@ COPY --from=builder /app/target/release/zero2prod-rust zero2prod-rust
 
 # Copy configuration
 COPY configuration configuration
-ENV APP_ENV production
+ENV APP_ENV=production
 ENTRYPOINT ["./zero2prod-rust"]
